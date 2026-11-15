@@ -334,12 +334,15 @@ export default function SpaceAIChat({ onBack, onPlaySfx }: SpaceAIChatProps) {
     bottomRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [messages, isLoading, stage, reducedMotion]);
 
-  const handleBack = () => {
+  /** Clears the conversation and shows the start screen again. */
+  const handleNewChat = () => {
     onPlaySfx?.();
-    if (hasThread) {
-      setMessages([]);
-      return;
-    }
+    setMessages([]);
+  };
+
+  /** Back to the home page, from an empty chat or the middle of one. */
+  const handleHome = () => {
+    onPlaySfx?.();
     onBack();
   };
 
@@ -423,12 +426,21 @@ export default function SpaceAIChat({ onBack, onPlaySfx }: SpaceAIChatProps) {
               />
               Live
             </button>
+            {hasThread && (
+              <button
+                type="button"
+                onClick={handleNewChat}
+                className="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors cursor-pointer px-1 py-0.5"
+              >
+                New chat
+              </button>
+            )}
             <button
               type="button"
-              onClick={handleBack}
+              onClick={handleHome}
               className="text-xs sm:text-sm text-slate-400 hover:text-white transition-colors cursor-pointer px-1 py-0.5"
             >
-              {hasThread ? 'New chat' : 'Home'}
+              Home
             </button>
           </div>
         </div>
