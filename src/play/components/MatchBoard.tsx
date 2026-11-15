@@ -174,14 +174,16 @@ export const MatchBoard: React.FC<MatchBoardProps> = ({
   const reasonOwner = (reasonId: string) => Object.entries(links).find(([, r]) => r === reasonId)?.[0];
 
   return (
-    // Phones: the scrolling area starts below the HOME button, so a scrolled board never slides under it.
-    <div className="thin-scroll absolute inset-0 z-30 flex items-start justify-center overflow-y-auto bg-slate-950/85 p-4 pt-[6vh] pointer-events-auto short:top-[calc(env(safe-area-inset-top,0px)+3.5rem)] short:p-2 short:pt-1 md:p-8 md:pt-[8vh]">
+    // The dim layer covers the whole screen. On phones held sideways the board sits left of the HOME button
+    // (see .plan-sheet in play.css), so even a scrolled board never slides under it.
+    <div className="absolute inset-0 z-30 bg-slate-950/85 pointer-events-auto">
+    <div className="thin-scroll absolute inset-0 flex items-start justify-center overflow-y-auto p-4 pt-[6vh] md:p-8 md:pt-[8vh] short:justify-start short:p-2 short:pl-[max(0.75rem,env(safe-area-inset-left))]">
       <div
         data-coach={coach}
-        className="w-full max-w-3xl space-y-6 rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-2xl short:space-y-3 short:p-3 md:p-8"
+        className="plan-sheet w-full max-w-3xl space-y-6 rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-2xl short:my-auto short:space-y-2 short:p-3 md:p-8"
       >
         <div className={`space-y-2 border-b border-slate-800 pb-5 text-center short:space-y-1 short:pb-2 ${done ? 'short:hidden' : ''}`}>
-          <div className="text-xs font-mono-num font-bold tracking-wider text-amber-400">{eyebrow}</div>
+          <div className="text-xs font-mono-num font-bold tracking-wider text-amber-400 short:hidden">{eyebrow}</div>
           <h2 className="text-xl font-bold text-slate-100 md:text-2xl short:text-base">{title}</h2>
           <p className="mx-auto max-w-lg text-xs text-slate-400 md:text-sm short:hidden">{subtitle}</p>
         </div>
@@ -212,7 +214,7 @@ export const MatchBoard: React.FC<MatchBoardProps> = ({
                     }}
                     onClick={() => pick(item.id)}
                     aria-pressed={isSelected}
-                    className={`flex h-full w-full items-center justify-between gap-2 rounded-lg border p-3.5 text-left transition-colors short:p-2 ${
+                    className={`flex h-full w-full items-center justify-between gap-2 rounded-lg border p-3.5 text-left transition-colors short:px-2 short:py-1.5 ${
                       isLocked
                         ? 'cursor-default border-emerald-600/70 bg-emerald-950/25'
                         : isSelected
@@ -236,7 +238,7 @@ export const MatchBoard: React.FC<MatchBoardProps> = ({
                       }}
                       disabled={!canChoose}
                       onClick={() => choose(reason.id)}
-                      className={`flex h-full w-full items-center rounded-lg border p-3.5 text-left text-xs leading-relaxed transition-colors md:text-sm short:p-2 short:text-[11px] short:leading-snug ${
+                      className={`flex h-full w-full items-center rounded-lg border p-3.5 text-left text-xs leading-relaxed transition-colors md:text-sm short:px-2 short:py-1.5 short:text-[11px] short:leading-snug ${
                         reasonLocked
                           ? 'cursor-default border-emerald-600/70 bg-emerald-950/25 text-slate-200'
                           : owner
@@ -268,23 +270,26 @@ export const MatchBoard: React.FC<MatchBoardProps> = ({
         </div>
 
         {message && (
-          <div className="flex items-center gap-2 rounded-lg border border-rose-800/60 bg-rose-950/40 p-3 text-xs text-rose-300 short:p-2">
+          <div className="flex items-center gap-2 rounded-lg border border-rose-800/60 bg-rose-950/40 p-3 text-xs text-rose-300 short:px-2 short:py-1.5 short:text-[11px] short:leading-snug">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{message}</span>
           </div>
         )}
 
         {done && (
-          <div ref={successRef} className="space-y-3 rounded-xl border border-emerald-500/80 bg-emerald-950/40 p-5 text-center short:space-y-1.5 short:p-2">
-            <div className="flex items-center justify-center gap-2 text-sm font-mono-num font-bold text-emerald-400">
-              <Sparkles className="h-5 w-5" />
-              <span>{successTitle}</span>
+          // Phones: the title and text on the left, the button on the right, in one compact row.
+          <div ref={successRef} className="space-y-3 rounded-xl border border-emerald-500/80 bg-emerald-950/40 p-5 text-center short:flex short:items-center short:gap-3 short:space-y-0 short:rounded-lg short:p-2 short:text-left">
+            <div className="short:min-w-0 short:flex-1">
+              <div className="flex items-center justify-center gap-2 text-sm font-mono-num font-bold text-emerald-400 short:justify-start short:text-xs">
+                <Sparkles className="h-5 w-5 short:h-4 short:w-4" />
+                <span>{successTitle}</span>
+              </div>
+              <p className="mx-auto mt-3 max-w-lg text-xs text-slate-300 md:text-sm short:mt-0.5 short:max-w-none short:text-[11px] short:leading-snug">{successText}</p>
             </div>
-            <p className="mx-auto max-w-lg text-xs text-slate-300 md:text-sm short:text-[11px] short:leading-snug">{successText}</p>
             <button
               type="button"
               onClick={onComplete}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 short:py-2"
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 short:shrink-0 short:px-3 short:py-2 short:text-xs"
             >
               {finishLabel}
               <ArrowRight className="h-4 w-4" />
@@ -292,6 +297,7 @@ export const MatchBoard: React.FC<MatchBoardProps> = ({
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 };

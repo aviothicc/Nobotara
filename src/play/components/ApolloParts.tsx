@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { APOLLO_PART_NOTES, ApolloPartId } from '../data/artifactsData';
+import { gameInputs } from '../game/controls';
 
 interface PartPoint {
   x: number;
@@ -15,20 +16,23 @@ interface ApolloPartsProps {
   clearBottom: number;
 }
 
-const IDS: ApolloPartId[] = ['descent', 'reflector'];
+const IDS: ApolloPartId[] = ['descent', 'reflector', 'flag'];
 /** Where each chip sits relative to the point it names, in pixels. */
 const OFFSET: Record<ApolloPartId, [number, number]> = {
   descent: [0, -92],
-  reflector: [0, -78]
+  reflector: [0, -78],
+  flag: [0, -72]
 };
 
 /**
- * Tappable names with leader lines for the Eagle descent stage and the retroreflector,
- * the same idea as Voyager's part labels. Tap one to read a short description.
+ * Tappable names with leader lines for the Eagle descent stage, the retroreflector and the flag,
+ * the same idea as Voyager's part labels. Tap one to read a short description; driving closes it.
  * Positions are written on the elements so the card does not re-render every frame.
  */
 export const ApolloParts: React.FC<ApolloPartsProps> = ({ readFrame, clearTop: clearTopFull, clearBottom: clearBottomFull }) => {
   const [selected, setSelected] = useState<ApolloPartId | null>(null);
+  const selectedRef = useRef<ApolloPartId | null>(null);
+  selectedRef.current = selected;
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const lineRefs = useRef<Record<string, SVGLineElement | null>>({});
   const dotRefs = useRef<Record<string, SVGCircleElement | null>>({});
@@ -36,6 +40,14 @@ export const ApolloParts: React.FC<ApolloPartsProps> = ({ readFrame, clearTop: c
   useEffect(() => {
     let frame = 0;
     const tick = () => {
+      // The joystick or W A S D closes an open description, so it never rides along over the drive.
+      if (selectedRef.current) {
+        const { forward, turn } = gameInputs.getInputs();
+        if (Math.abs(forward) > 0.05 || Math.abs(turn) > 0.05) {
+          selectedRef.current = null;
+          setSelected(null);
+        }
+      }
       const data = readFrame();
       for (const id of IDS) {
         const chip = chipRefs.current[id];

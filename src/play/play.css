@@ -103,7 +103,10 @@
   .side-sheet {
     top: calc(env(safe-area-inset-top, 0px) + 3.25rem) !important;
     right: calc(env(safe-area-inset-right, 0px) + 0.75rem) !important;
-    translate: none !important;
+    /* Undo Tailwind's -translate-y-1/2 through its variables: the production CSS minifier drops a
+       plain "translate: none" next to "transform: none", which left the panels half off the top. */
+    --tw-translate-x: 0 !important;
+    --tw-translate-y: 0 !important;
     transform: none !important;
     max-height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 3.75rem) !important;
   }
@@ -118,6 +121,26 @@
 /* While a right-hand panel is open, the narration box keeps to the free space on the left. */
 .beside-sheet {
   max-width: calc(100vw - min(24rem, 42vw) - 3.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+/*
+ * Mission 03 on short screens: the spoken line keeps to the left of the reading panel
+ * (MarsInspect, min(17rem, 34vw) wide, 1rem from the right edge), whatever the notch insets.
+ */
+@media (max-height: 500px) {
+  .mars-line {
+    width: min(54vw, calc(100vw - min(17rem, 34vw) - 1rem - 0.75rem - max(1.25rem, calc(env(safe-area-inset-left, 0px) + 0.75rem))));
+  }
+}
+
+/*
+ * Full-screen puzzles on short screens (Mission 03's plan puzzle and evidence board, Mission 01's challenge):
+ * the card stops about 0.75rem short of the HOME button (about 6.5rem wide, inside the HUD's right padding).
+ */
+@media (max-height: 500px) {
+  .plan-sheet {
+    max-width: calc(100vw - max(0.75rem, env(safe-area-inset-left, 0px)) - max(1.25rem, calc(env(safe-area-inset-right, 0px) + 0.75rem)) - 7.5rem);
+  }
 }
 
 /* Phone screens: the reading charts' small print grows to at least 12px, and the charts get shorter. */
@@ -146,6 +169,10 @@
 [data-attention]:not([data-coach="voyager-aim"]),
 [data-coach="voyager-aim"][data-attention] button {
   animation: attention-pop 1.6s ease-in-out infinite;
+}
+/* Mission 01's SOLVE THE CHALLENGE keeps glowing until it is pressed (the tutorial pop takes over while it runs). */
+.challenge-cta {
+  animation: attention-glow 2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-attention]:not([data-coach="voyager-aim"]),

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Compass, Radio, CheckCircle, Navigation, SkipForward } from 'lucide-react';
+import { Volume2, VolumeX, Compass, Radio, CheckCircle, Navigation, SkipForward, Puzzle } from 'lucide-react';
 import { ArtifactId, DialogueMessage, MarkerId, ObjectiveStep, RoverTelemetry } from '../types/game';
 import { ARTIFACTS } from '../data/artifactsData';
 import { apolloAudio } from '../audio/apolloAudio';
@@ -151,15 +151,6 @@ export const HUD: React.FC<HUDProps> = ({
             <span className={`font-bold ${visitedCount === 3 ? 'text-emerald-400' : 'text-amber-400'}`}>
               {visitedCount}/3
             </span>
-            {canOpenChallenge && (
-              <button
-                onClick={onOpenChallenge}
-                data-coach="apollo-challenge"
-                className="ml-2 px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[11px] transition-colors"
-              >
-                SOLVE CHALLENGE
-              </button>
-            )}
           </div>
 
           {onMissions && <LeaveMission missionLabel="Mission 01" onLeave={onMissions} />}
@@ -232,6 +223,25 @@ export const HUD: React.FC<HUDProps> = ({
           </div>
         )}
       </div>
+
+      {/* All three found: the way on to the final challenge, large and glowing at the bottom centre.
+          It steps aside while someone is speaking, so it never covers the dialogue. */}
+      {canOpenChallenge && !activeDialogue && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-8 z-20 flex flex-col items-center gap-2 md:bottom-10 short:bottom-[max(0.5rem,env(safe-area-inset-bottom))] short:gap-1">
+          <div className="rounded-full border border-emerald-500/50 bg-slate-950/85 px-3 py-1 font-mono-num text-[11px] font-bold tracking-wider text-emerald-300 short:px-2 short:py-0.5 short:text-[10px]">
+            ALL 3 ARTIFACTS FOUND
+          </div>
+          <button
+            type="button"
+            onClick={onOpenChallenge}
+            data-coach="apollo-challenge"
+            className="challenge-cta pointer-events-auto inline-flex items-center gap-2.5 rounded-xl bg-amber-400 px-7 py-3.5 text-base font-extrabold tracking-wide text-slate-950 hover:bg-amber-300 short:gap-2 short:px-4 short:py-2 short:text-sm"
+          >
+            <Puzzle className="h-5 w-5 short:h-4 short:w-4" />
+            SOLVE THE CHALLENGE
+          </button>
+        </div>
+      )}
     </div>
   );
 };

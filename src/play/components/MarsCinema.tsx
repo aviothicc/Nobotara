@@ -1,25 +1,28 @@
 import React, { useEffect, useRef } from 'react';
 import { RETURN_SEQUENCE } from '../missions/mars/data';
 
-/** Names each step of the return plan while its hologram plays. */
+/**
+ * Names each step of the return plan while its hologram plays.
+ * On phones held sideways it is a small card under the mission title, so the hologram stays in view.
+ */
 export const PlanCaption: React.FC<{ stage: number }> = ({ stage }) => {
   const step = RETURN_SEQUENCE[stage];
   if (!step) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4 short:top-16">
-      <div className="max-w-xl rounded-xl border border-cyan-400/50 bg-slate-950/85 px-5 py-3 text-center shadow-xl">
-        <div className="flex items-center justify-center gap-1.5">
+    <div className="pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4 short:top-[calc(env(safe-area-inset-top,0px)+4.5rem)] short:justify-start short:pl-[max(1.25rem,calc(env(safe-area-inset-left,0px)+0.75rem))] short:pr-0">
+      <div className="max-w-xl rounded-xl border border-cyan-400/50 bg-slate-950/85 px-5 py-3 text-center shadow-xl short:max-w-[15rem] short:rounded-lg short:px-2.5 short:py-1.5 short:text-left">
+        <div className="flex items-center justify-center gap-1.5 short:justify-start short:gap-1">
           {RETURN_SEQUENCE.map((item, index) => (
             <span
               key={item.id}
-              className={`h-1.5 w-7 rounded-full ${index <= stage ? 'bg-cyan-300' : 'bg-slate-700'}`}
+              className={`h-1.5 w-7 rounded-full short:h-1 short:w-4 ${index <= stage ? 'bg-cyan-300' : 'bg-slate-700'}`}
             />
           ))}
         </div>
-        <div className="mt-2 font-mono-num text-[11px] font-bold tracking-wider text-cyan-300">
+        <div className="mt-2 font-mono-num text-[11px] font-bold tracking-wider text-cyan-300 short:mt-1 short:text-[10px]">
           STEP {stage + 1} OF {RETURN_SEQUENCE.length}
         </div>
-        <div className="mt-1 text-sm font-semibold text-slate-100 md:text-base">{step.text}</div>
+        <div className="mt-1 text-sm font-semibold text-slate-100 md:text-base short:mt-0.5 short:text-xs short:leading-snug">{step.text}</div>
       </div>
     </div>
   );

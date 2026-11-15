@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Play } from 'lucide-react';
 import PlayApp from './PlayApp';
 import { apolloAudio } from './audio/apolloAudio';
+import { useScreenWakeLock } from './utils/useScreenWakeLock';
 import type { GameMission } from './routes';
 import { MISSION_BRIEFS } from '../missions/catalog';
 import './play.css';
@@ -24,6 +25,8 @@ interface PlayRouteProps {
  */
 export default function PlayRoute({ mission, autostart, onExit, onMissionChange }: PlayRouteProps) {
   const [started, setStarted] = useState(autostart);
+  // The screen stays on from START MISSION until the player leaves the game.
+  useScreenWakeLock(started);
 
   useEffect(() => {
     document.body.classList.add('play-mode');

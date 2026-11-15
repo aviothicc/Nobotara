@@ -219,11 +219,18 @@ export class ApolloThreeEngine {
   private hasSun = false;
   /** Screen positions of the Sun and Earth models, for the same leader labels Mission 2 uses. */
   public readonly sunScreen = { x: 0, y: 0, visible: false };
-  /** Screen positions of the Eagle descent stage and the retroreflector, for the tappable part labels. */
+  /** Screen positions of the Eagle descent stage, the retroreflector and the flag, for the tappable part labels. */
   public readonly partScreen = {
     descent: { x: 0, y: 0, visible: false },
-    reflector: { x: 0, y: 0, visible: false }
+    reflector: { x: 0, y: 0, visible: false },
+    flag: { x: 0, y: 0, visible: false }
   };
+  /** Screen position of the rover's deck, for the "imaginary rover" note shown until the player drives. */
+  public readonly roverScreen = { x: 0, y: 0, visible: false };
+  private readonly roverAnchor = new THREE.Vector3();
+  /** Just above the flag, over the middle of its top bar (the pole ends at 2.0 m, the bar at 1.95 m). */
+  private readonly flagLabelPoint = new THREE.Vector3(0.45, 2.12, 0);
+  private readonly flagAnchor = new THREE.Vector3();
   private readonly partAnchor = { descent: new THREE.Vector3(), reflector: new THREE.Vector3() };
   private partAnchorKey = '';
   public readonly earthScreen = { x: 0, y: 0, visible: false, tipLeft: 0 };
@@ -2084,10 +2091,25 @@ export class ApolloThreeEngine {
     this.projectPartLabels(hidden);
   }
 
-  /** Aim points on the two models: the middle of the lander body, and the top of the reflector. */
+  /** Aim points: the middle of the lander body, the top of the reflector, and just above the flag. */
   private projectPartLabels(hidden: boolean) {
     const descent = this.models?.descentStageGroup;
     const reflector = this.models?.retroreflectorGroup;
+    const rover = this.models?.roverGroup;
+    if (rover) {
+      this.roverAnchor.copy(rover.position);
+      this.roverAnchor.y += 0.85;
+      this.projectBodyLabel(this.roverAnchor, this.roverScreen, hidden);
+    } else {
+      this.roverScreen.visible = false;
+    }
+    const flag = this.models?.flagGroup;
+    if (flag) {
+      flag.updateWorldMatrix(true, false);
+      this.projectBodyLabel(this.flagAnchor.copy(this.flagLabelPoint).applyMatrix4(flag.matrixWorld), this.partScreen.flag, hidden);
+    } else {
+      this.partScreen.flag.visible = false;
+    }
     if (!descent || !reflector) {
       this.partScreen.descent.visible = false;
       this.partScreen.reflector.visible = false;

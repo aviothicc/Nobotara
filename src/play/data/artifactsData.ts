@@ -112,6 +112,11 @@ export const APOLLO_PART_NOTES = {
     name: 'Laser Retroreflector',
     description:
       'A panel of 100 small glass prisms that send light straight back to where it came from. Scientists on Earth still aim lasers at it to measure the distance to the Moon.'
+  },
+  flag: {
+    name: 'US Flag',
+    description:
+      'The real flag did not stay up. When the top half of the Eagle blasted off to go home, its rocket blast knocked the flag over, and Buzz Aldrin saw it fall. Here we keep it standing, the way the astronauts planted it, out of respect for the flag.'
   }
 } as const;
 

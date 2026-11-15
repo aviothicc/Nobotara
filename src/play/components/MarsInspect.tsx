@@ -138,27 +138,27 @@ export const MarsInspect: React.FC<MarsInspectProps> = ({
       </svg>
       <aside
         ref={panelRef}
-        className="pointer-events-auto absolute right-4 top-1/2 z-30 flex max-h-[min(32rem,calc(100%-8rem))] w-[min(22rem,40vw)] -translate-y-1/2 flex-col rounded-2xl border border-slate-700/80 bg-slate-950/92 text-slate-100 shadow-2xl short:top-14 short:max-h-[calc(100%-4.5rem)] short:translate-y-0 md:right-8"
+        className="pointer-events-auto absolute right-4 top-1/2 z-30 flex max-h-[min(32rem,calc(100%-8rem))] w-[min(22rem,40vw)] -translate-y-1/2 flex-col rounded-2xl border border-slate-700/80 bg-slate-950/92 text-slate-100 shadow-2xl short:top-14 short:max-h-[calc(100%-4.5rem)] short:w-[min(17rem,34vw)] short:translate-y-0 short:rounded-xl md:right-8"
       >
-      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto p-4 short:p-3">
+      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto p-4 short:px-3 short:py-2.5">
       <div className="text-[11px] font-mono-num font-bold text-amber-300">{reading.kicker}</div>
-      <h2 className="mt-1 text-lg font-bold">{reading.title}</h2>
-      <dl className="mt-3 space-y-2">
+      <h2 className="mt-1 text-lg font-bold short:mt-0.5 short:text-sm short:leading-snug">{reading.title}</h2>
+      <dl className="mt-3 space-y-2 short:mt-2 short:space-y-1.5">
         {reading.facts.map((fact, index) => (
           <div key={fact.label}>
             <dt className="text-[10px] font-mono-num uppercase tracking-wider text-slate-400">{fact.label}</dt>
             {index < shown ? (
-              <dd className="text-sm leading-relaxed text-slate-200">{fact.text}</dd>
+              <dd className="text-sm leading-relaxed text-slate-200 short:text-xs short:leading-snug">{fact.text}</dd>
             ) : (
               <dd className="mt-1 h-4 w-3/4 rounded bg-slate-800/80" aria-label="Not scanned yet" />
             )}
           </div>
         ))}
       </dl>
-      {reading.caution && <p className="mt-3 text-sm leading-relaxed text-amber-200">{reading.caution}</p>}
+      {reading.caution && <p className="mt-3 text-sm leading-relaxed text-amber-200 short:mt-2 short:text-xs short:leading-snug">{reading.caution}</p>}
       </div>
       {/* The footer keeps its height, so the panel does not jump when the button arrives. */}
-      <div className="shrink-0 border-t border-slate-800 px-4 py-3 short:px-3 short:py-2">
+      <div className="shrink-0 border-t border-slate-800 px-4 py-3 short:px-3 short:py-1.5">
         {scanning ? (
           <button
             type="button"
@@ -168,7 +168,7 @@ export const MarsInspect: React.FC<MarsInspectProps> = ({
               setHold(true);
             }}
             onContextMenu={event => event.preventDefault()}
-            className={`relative w-full touch-none select-none overflow-hidden rounded-lg border px-4 py-2.5 text-sm font-bold ${
+            className={`relative w-full touch-none select-none overflow-hidden rounded-lg border px-4 py-2.5 text-sm font-bold short:py-2 short:text-xs ${
               holding ? 'border-cyan-200 text-white' : 'border-cyan-400/70 text-cyan-100'
             }`}
           >
@@ -186,12 +186,12 @@ export const MarsInspect: React.FC<MarsInspectProps> = ({
             type="button"
             data-coach="mars-continue"
             onClick={onClose}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950"
+            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 short:px-3 short:py-1.5 short:text-xs"
           >
             {continueLabel}
           </button>
         ) : (
-          <div className="flex h-9 items-center gap-2 font-mono-num text-[11px] text-slate-400">
+          <div className="flex h-9 items-center gap-2 font-mono-num text-[11px] text-slate-400 short:h-7">
             <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
             <span>LISTENING…</span>
           </div>

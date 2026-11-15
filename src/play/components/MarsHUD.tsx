@@ -168,7 +168,7 @@ export const MarsHUD: React.FC<MarsHUDProps> = ({
                 message={dialogue}
                 typewriter={typeDialogue}
                 onTyped={onDialogueTyped}
-                className="short:w-[54vw]"
+                className="mars-line"
                 onSkip={onSkipLine}
                 skipTitle={skipTitle}
               />

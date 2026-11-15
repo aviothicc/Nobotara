@@ -148,21 +148,30 @@ export const SequencePuzzle: React.FC<SequencePuzzleProps> = ({ onComplete }) =>
   };
 
   const freeCount = order.length - locked.length;
+  const successRef = useRef<HTMLDivElement>(null);
+  // On a short screen the result may land below the fold; bring RUN THE PLAN into view.
+  useEffect(() => {
+    if (done) successRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [done]);
 
   return (
-    <div className="thin-scroll absolute inset-0 z-30 flex items-start justify-center overflow-y-auto bg-slate-950/85 p-4 pt-[6vh] pointer-events-auto short:pt-3 md:p-8 md:pt-[8vh]">
-      <div className="w-full max-w-xl space-y-5 rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-2xl md:p-8">
-        <div className="space-y-2 border-b border-slate-800 pb-5 text-center">
-          <div className="text-xs font-mono-num font-bold tracking-wider text-amber-400">
+    <div className="thin-scroll absolute inset-0 z-30 flex items-start justify-center overflow-y-auto bg-slate-950/85 p-4 pt-[6vh] pointer-events-auto md:p-8 md:pt-[8vh] short:justify-start short:p-2 short:pl-[max(0.75rem,env(safe-area-inset-left))]">
+      {/* On phones held sideways it keeps left of the HOME button (see .plan-sheet in play.css). */}
+      <div className="plan-sheet w-full max-w-xl space-y-5 rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-2xl md:p-8 short:my-auto short:space-y-2 short:p-3">
+        <div className="space-y-2 border-b border-slate-800 pb-5 text-center short:space-y-0.5 short:pb-2">
+          <div className="text-xs font-mono-num font-bold tracking-wider text-amber-400 short:hidden">
             THE PLAN TO COME HOME
           </div>
-          <h2 className="text-xl font-bold text-slate-100 md:text-2xl">Put the plan in order</h2>
-          <p className="mx-auto max-w-md text-sm text-slate-400">
-            Five steps were planned to bring the samples from Jezero to Earth. Drag them into order, from first to last.
+          <h2 className="text-xl font-bold text-slate-100 md:text-2xl short:text-base">Put the plan in order</h2>
+          <p className="mx-auto max-w-md text-sm text-slate-400 short:max-w-none short:text-[11px] short:leading-snug">
+            <span className="short:hidden">
+              Five steps were planned to bring the samples from Jezero to Earth. Drag them into order, from first to last.
+            </span>
+            <span className="hidden short:inline">Drag the five steps from Jezero to Earth into order, first to last.</span>
           </p>
         </div>
 
-        <ol ref={listRef} data-coach="mars-sequence" className="space-y-2">
+        <ol ref={listRef} data-coach="mars-sequence" className="space-y-2 short:space-y-1">
           {order.map((id, index) => {
             const stage = RETURN_SEQUENCE.find(item => item.id === id)!;
             const Icon = ICONS[id];
@@ -178,7 +187,7 @@ export const SequencePuzzle: React.FC<SequencePuzzleProps> = ({ onComplete }) =>
                 onPointerDown={event => onPointerDown(event, id)}
                 onKeyDown={event => onKeyDown(event, id)}
                 aria-label={`${stage.text}. Position ${index + 1}.${fixed ? ' Correct.' : ' Drag or use the arrows to move.'}`}
-                className={`flex items-center gap-2 rounded-lg border p-3 outline-none select-none focus-visible:border-amber-300 ${
+                className={`flex items-center gap-2 rounded-lg border p-3 outline-none select-none focus-visible:border-amber-300 short:gap-1.5 short:px-2 short:py-1 ${
                   fixed
                     ? 'cursor-default border-emerald-500/70 bg-emerald-950/30'
                     : dragging
@@ -189,21 +198,21 @@ export const SequencePuzzle: React.FC<SequencePuzzleProps> = ({ onComplete }) =>
                 {fixed ? (
                   <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <GripVertical className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+                  <GripVertical className="h-4 w-4 shrink-0 text-slate-500 short:hidden" aria-hidden="true" />
                 )}
-                <span className={`w-5 text-center text-xs font-mono-num ${fixed ? 'text-emerald-300' : 'text-amber-300'}`}>
+                <span className={`w-5 text-center text-xs font-mono-num short:w-4 short:text-[11px] ${fixed ? 'text-emerald-300' : 'text-amber-300'}`}>
                   {index + 1}
                 </span>
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md short:h-5 short:w-5 short:rounded ${
                     fixed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-cyan-300'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 short:h-3.5 short:w-3.5" />
                 </span>
-                <span className="flex-1 text-sm text-slate-100">{stage.text}</span>
+                <span className="flex-1 text-sm text-slate-100 short:text-xs short:leading-tight">{stage.text}</span>
                 {!fixed && !done && (
-                  <span className="flex shrink-0 flex-col gap-1">
+                  <span className="flex shrink-0 flex-col gap-1 short:flex-row">
                     <button
                       type="button"
                       aria-label="Move up"
@@ -229,39 +238,43 @@ export const SequencePuzzle: React.FC<SequencePuzzleProps> = ({ onComplete }) =>
           })}
         </ol>
 
-        {error && (
-          <div className="flex items-center gap-2 rounded-lg border border-rose-800/60 bg-rose-950/40 p-3 text-xs text-rose-300">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
         {done ? (
-          <div className="space-y-3 rounded-xl border border-emerald-500/80 bg-emerald-950/40 p-5 text-center">
-            <div className="flex items-center justify-center gap-2 text-sm font-mono-num font-bold text-emerald-400">
-              <Sparkles className="h-5 w-5" />
+          <div ref={successRef} className="space-y-3 rounded-xl border border-emerald-500/80 bg-emerald-950/40 p-5 text-center short:flex short:items-center short:gap-3 short:space-y-0 short:rounded-lg short:p-2 short:text-left">
+            <div className="short:min-w-0 short:flex-1">
+            <div className="flex items-center justify-center gap-2 text-sm font-mono-num font-bold text-emerald-400 short:justify-start short:text-xs">
+              <Sparkles className="h-5 w-5 short:h-4 short:w-4" />
               <span>PLAN REBUILT</span>
             </div>
-            <p className="text-sm text-slate-300">
+            <p className="mt-3 text-sm text-slate-300 short:mt-0.5 short:text-[11px] short:leading-snug">
               Collect, land a rocket, launch to orbit, catch and fly home, land on Earth. Each step needs the one before it.
             </p>
+            </div>
             <button
               type="button"
               onClick={onComplete}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950"
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 short:shrink-0 short:px-3 short:py-2 short:text-xs"
             >
               RUN THE PLAN
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={confirm}
-            className="w-full rounded-lg bg-amber-400 px-6 py-3 text-sm font-bold text-slate-950"
-          >
-            CHECK MY ORDER
-          </button>
+          // On phones held sideways the hint sits beside the button instead of above it.
+          <div className="space-y-5 short:flex short:items-stretch short:gap-2 short:space-y-0">
+            {error && (
+              <div className="flex items-center gap-2 rounded-lg border border-rose-800/60 bg-rose-950/40 p-3 text-xs text-rose-300 short:min-w-0 short:flex-1 short:px-2 short:py-1 short:text-[11px] short:leading-snug">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={confirm}
+              className={`w-full rounded-lg bg-amber-400 px-6 py-3 text-sm font-bold text-slate-950 short:py-2 short:text-xs ${error ? 'short:w-auto short:shrink-0 short:px-4' : ''}`}
+            >
+              CHECK MY ORDER
+            </button>
+          </div>
         )}
       </div>
     </div>

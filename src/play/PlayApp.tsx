@@ -35,6 +35,7 @@ import { RotateOverlay } from './components/RotateOverlay';
 import { LoadingBar } from './components/LoadingBar';
 import { LeaveMission } from './components/LeaveMission';
 import { ApolloParts } from './components/ApolloParts';
+import { RoverNote } from './components/RoverNote';
 import { VoyagerHUD } from './components/VoyagerHUD';
 import { introTitleLeadSeconds, MissionIntroTitle } from './components/VoyagerIntroTitle';
 import { VoyagerParts } from './components/VoyagerParts';
@@ -169,6 +170,7 @@ export default function PlayApp({ mission: startMission, onExit, onMissionChange
   const missionRef = useRef<'apollo' | 'voyager' | 'mars'>('apollo');
   const wireApolloRef = useRef<(engine: ApolloThreeEngine) => void>(() => {});
   const readApolloParts = useCallback(() => engineRef.current?.partScreen, []);
+  const readRoverPoint = useCallback(() => engineRef.current?.roverScreen, []);
   const readPlaquePoint = useCallback(() => engineRef.current?.plaqueScreenPoint, []);
   const readVoyagerParts = useCallback(() => voyagerRef.current?.partFrame, []);
   const readVoyagerSky = useCallback(() => voyagerRef.current?.skyFrame, []);
@@ -345,6 +347,13 @@ export default function PlayApp({ mission: startMission, onExit, onMissionChange
   // Dynamic dialogue & subtitles
   const [activeDialogue, setActiveDialogue] = useState<DialogueMessage | null>(null);
   const [roverBooting, setRoverBooting] = useState(false);
+  /** The player has driven or steered the Moon rover at least once; the "imaginary rover" note then goes. */
+  const [roverDriven, setRoverDriven] = useState(false);
+  const roverDrivenRef = useRef(false);
+  const resetRoverDriven = () => {
+    roverDrivenRef.current = false;
+    setRoverDriven(false);
+  };
   roverLockedRef.current =
     phase === 'intro' ||
     phase === 'inspect' ||
@@ -374,6 +383,7 @@ export default function PlayApp({ mission: startMission, onExit, onMissionChange
       markIntroSeen('apollo');
       engine.beginRoverBoot();
       setRoverBooting(engine.isRoverBooting());
+      resetRoverDriven();
       setPhase('explore');
     };
   };
@@ -426,6 +436,10 @@ export default function PlayApp({ mission: startMission, onExit, onMissionChange
         } else {
           const { forward, turn } = gameInputs.getInputs();
           engineRef.current.setRoverInputs(forward, turn);
+          if (!roverDrivenRef.current && (Math.abs(forward) > 0.05 || Math.abs(turn) > 0.05)) {
+            roverDrivenRef.current = true;
+            setRoverDriven(true);
+          }
         }
       }
       inputFrameId = requestAnimationFrame(pollInputs);
@@ -644,6 +658,7 @@ export default function PlayApp({ mission: startMission, onExit, onMissionChange
     engineRef.current?.snapRoverReady();
     engineRef.current?.snapExploreCamera();
     setRoverBooting(false);
+    resetRoverDriven();
     setPhase('explore');
     if (engineRef.current) {
       engineRef.current.setCameraMode({ mode: 'explore' });
@@ -1906,22 +1921,37 @@ export default function PlayApp({ mission: startMission, onExit, onMissionChange
     seen: coachSeen
   });
   // With ?debug, the cinematics can be started from the console: __mars.plan(), .question(), .legacy('inspire'), .closing()
+  // and the plan puzzle opened with __mars.sequence()
   if (DEBUG_SKIP) {
     // The live Apollo engine, for checking collisions from the console.
     (window as unknown as { __apollo: () => unknown }).__apollo = () => engineRef.current;
     (window as unknown as { __voyager: () => unknown }).__voyager = () => voyagerRef.current;
-    // Open Mission 01's windows directly: __apolloScreens.laser(), .plaque(), .challenge(), .outro()
+    // Open Mission 01's windows directly: __apolloScreens.laser(), .plaque(), .challenge(), .outro(),
+    // or .found() to mark all three artifacts as found (the challenge button appears)
     (window as unknown as { __apolloScreens: unknown }).__apolloScreens = {
+      found: () => {
+        setArtifactsVisited(current => Object.fromEntries(Object.keys(current).map(id => [id, true])) as Record<ArtifactId, boolean>);
+        setLaserCompleted(true);
+        setObjective('free');
+      },
       laser: beginRanging,
       plaque: () => handleInspect('plaque'),
       challenge: () => setPhase('puzzle'),
       outro: handleChallengeCompleted
+    };
+    // Mission 02's ending: __voyagerScreens.outro() (the card shows about 15 s in).
+    (window as unknown as { __voyagerScreens: unknown }).__voyagerScreens = {
+      outro: () => beginVoyagerOutroRef.current()
     };
     (window as unknown as { __mars: unknown }).__mars = {
       plan: finishSequence,
       question: beginQuestionShot,
       legacy: chooseLegacy,
       closing: beginClosing,
+      sequence: () => {
+        enterMarsStep('sequence');
+        setPhase('puzzle');
+      },
       engine: () => marsRef.current
     };
   }
@@ -2078,6 +2108,11 @@ export default function PlayApp({ mission: startMission, onExit, onMissionChange
 
       {mission === 'apollo' && phase === 'explore' && !rangingOpen && !activeDialogue && (
         <ApolloParts readFrame={readApolloParts} clearTop={96} clearBottom={200} />
+      )}
+
+      {/* After the part labels, so the note covers their leader lines. */}
+      {mission === 'apollo' && phase === 'explore' && !rangingOpen && !roverDriven && (
+        <RoverNote readPoint={readRoverPoint} />
       )}
 
       {mission === 'apollo' && phase !== 'title' && phase !== 'outro' && phase !== 'puzzle' && (
