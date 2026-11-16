@@ -140,10 +140,10 @@ export const MISSION_BRIEFS: Record<GameMission, MissionBrief> = {
     tagline: 'Jezero Crater. An unfinished journey.',
     intro: "Humanity's first planned interplanetary sample return: Martian rock cores from Jezero Crater, still waiting for their journey to Earth.",
     summary: "Perseverance sealed pieces of an ancient Martian lake in tubes. They are still waiting to come home.",
-    steps: ["Drive Perseverance through Jezero", "Scan rocks from an old lake", "Plan the journey home"],
+    steps: ["Drive a rover through Jezero", "Scan rocks from an old lake", "Plan the journey home"],
     place: 'Jezero Crater, Mars · 18.38° N, 77.58° E',
     youWill: [
-      'Drive Perseverance across an old lake bed and river delta.',
+      'Drive a rover across an old lake bed and river delta to Perseverance.',
       'Scan three kinds of rock and learn what each one remembers.',
       'Put the plan to bring the samples home in order.',
       'Weigh the evidence, and decide what this mission leaves behind.'
